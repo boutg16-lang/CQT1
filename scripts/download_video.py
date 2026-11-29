@@ -316,6 +316,7 @@ def _is_http_block(error_text):
     low = str(error_text or "").lower()
     return "403" in low or "forbidden" in low or "429" in low or "http error" in low
 
+
 def _is_transient_download_error(error_text):
     low = str(error_text or "").lower()
     if "bytes read" in low and "more expected" in low:
@@ -444,6 +445,7 @@ def download(
         info_opts["cookiesfrombrowser"] = (cookies_from_browser,)
     if cookies_file:
         info_opts["cookiefile"] = cookies_file
+
     def _extract_info(opts):
         with yt_dlp.YoutubeDL(opts) as ydl:
             return ydl.extract_info(url, download=False)

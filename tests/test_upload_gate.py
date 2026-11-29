@@ -657,8 +657,13 @@ class TestScheduleSlotVerdict:
     def test_off_hour_slot_is_refused_with_override_hint(self, monkeypatch):
         monkeypatch.delenv("VIRALCUTTER_ALLOW_OFFHOUR_SCHEDULE", raising=False)
         future = (
-            _datetime.datetime.now(_datetime.timezone.utc) + _datetime.timedelta(days=2)
-        ).replace(hour=3, minute=0, second=0, microsecond=0).isoformat()
+            (
+                _datetime.datetime.now(_datetime.timezone.utc)
+                + _datetime.timedelta(days=2)
+            )
+            .replace(hour=3, minute=0, second=0, microsecond=0)
+            .isoformat()
+        )
         reasons = ug.schedule_slot_verdict("youtube", future, "private")
         codes = {reason["code"] for reason in reasons}
         assert "schedule_slot_off_hour" in codes
@@ -676,7 +681,8 @@ class TestScheduleSlotVerdict:
 
     def test_past_slot_and_missing_timezone_are_refused(self):
         past = (
-            _datetime.datetime.now(_datetime.timezone.utc) - _datetime.timedelta(hours=1)
+            _datetime.datetime.now(_datetime.timezone.utc)
+            - _datetime.timedelta(hours=1)
         ).isoformat()
         codes = {
             reason["code"]
@@ -685,14 +691,21 @@ class TestScheduleSlotVerdict:
         assert "schedule_slot_in_past" in codes
         assert "schedule_slot_missing_timezone" in {
             reason["code"]
-            for reason in ug.schedule_slot_verdict("youtube", "2026-08-15T18:30:00", "private")
+            for reason in ug.schedule_slot_verdict(
+                "youtube", "2026-08-15T18:30:00", "private"
+            )
         }
 
     def test_override_env_skips_only_the_window_check(self, monkeypatch):
         monkeypatch.setenv("VIRALCUTTER_ALLOW_OFFHOUR_SCHEDULE", "1")
         future = (
-            _datetime.datetime.now(_datetime.timezone.utc) + _datetime.timedelta(days=2)
-        ).replace(hour=3, minute=0, second=0, microsecond=0).isoformat()
+            (
+                _datetime.datetime.now(_datetime.timezone.utc)
+                + _datetime.timedelta(days=2)
+            )
+            .replace(hour=3, minute=0, second=0, microsecond=0)
+            .isoformat()
+        )
         assert ug.schedule_slot_verdict("youtube", future, "private") == []
         # Non-schedule checks stay hard even under the override.
         codes = {

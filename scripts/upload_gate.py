@@ -1041,7 +1041,6 @@ def schedule_slot_verdict(
     VIRALCUTTER_ALLOW_OFFHOUR_SCHEDULE=1 disables check 4 for owners who
     deliberately want an off-hour slot; the other checks stay hard.
     """
-    import datetime as _dt
 
     reasons = []
     raw = str(publish_at or "").strip()
@@ -1092,7 +1091,9 @@ def schedule_slot_verdict(
                 "detail": "YouTube scheduled videos must use private privacy_status",
             }
         )
-    allow_offhour = str(os.getenv("VIRALCUTTER_ALLOW_OFFHOUR_SCHEDULE", "")).strip() in {
+    allow_offhour = str(
+        os.getenv("VIRALCUTTER_ALLOW_OFFHOUR_SCHEDULE", "")
+    ).strip() in {
         "1",
         "true",
         "yes",

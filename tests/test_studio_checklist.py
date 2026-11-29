@@ -272,7 +272,9 @@ def test_thumbnail_uploaded_reads_real_state(monkeypatch):
                 "items": [
                     {
                         "details": {
-                            "default": {"url": "https://i.ytimg.com/vi/vid/default.jpg"},
+                            "default": {
+                                "url": "https://i.ytimg.com/vi/vid/default.jpg"
+                            },
                             "medium": {"url": "https://i.ytimg.com/vi/vid/mq.jpg"},
                         }
                     }
@@ -321,8 +323,8 @@ def test_fetch_verdicts_includes_thumbnail_state(monkeypatch):
 
 
 def test_checklist_thumbnail_done_reflected_in_build(monkeypatch):
-    from scripts import verify_youtube as vy
     from scripts import studio_checklist as sc
+    from scripts import verify_youtube as vy
 
     monkeypatch.setattr(vy, "_access_token", lambda token_path: "fake-token")
     monkeypatch.setattr(
