@@ -75,7 +75,12 @@ def render_segmented_overlays(ass_path, segments, video_path, output_dir):
             )
             print(f"  [Seg {i}] Rendered {duration:.2f}s")
         except subprocess.CalledProcessError as e:
+            stderr_text = ""
+            if e.stderr is not None:
+                stderr_text = e.stderr.decode(errors="replace").strip()
             print(f"  [Seg {i}] Failed: {e}")
+            if stderr_text:
+                print(f"  [Seg {i}] ffmpeg stderr: {stderr_text}")
 
     if os.path.exists(canvas_png):
         os.remove(canvas_png)
