@@ -68,6 +68,12 @@ jobs:
           pip install pyinstaller
           pip install -r requirements.txt || echo "WARN: some optional deps failed to install on this runner"
           pip install -r requirements-upload.txt || echo "WARN: upload stack incomplete"
+          # Hard pin: preflight.check_pin() fails closed at frozen-exe boot on
+          # any dist outside PINNED_RULES. Plain requirements.txt left
+          # huggingface-hub 2.5.0 / setuptools 65.5.0 in the bundle (v8.10.1
+          # smoke-test blocker). requirements-locked.txt pins every
+          # PINNED_RULES dist to its uv.lock version — no WARN fallback here.
+          pip install -r requirements-locked.txt
 
       - name: Verify spec and workflow agree on the binary name
         shell: bash
