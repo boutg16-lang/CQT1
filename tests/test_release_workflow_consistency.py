@@ -118,3 +118,30 @@ def test_spec_bundles_every_top_level_runtime_asset():
                 f"packaging/viralcutter.spec does not ship it — the frozen "
                 f"exe will fail preflight at boot (see v8.10.1 smoke test)"
             )
+
+
+# --------------------------------------------------------------------------
+# Frozen-exe dist-info metadata (v8.10.1 release blocker)
+# --------------------------------------------------------------------------
+def test_spec_ships_dist_info_for_every_pinned_rule_dist():
+    """preflight.check_pin() verifies version pins via importlib.metadata.
+
+    PyInstaller onefile bundles do not ship dist-info metadata by default,
+    so the frozen exe failed closed on `numpy<2` at WebUI boot and the whole
+    v8.10.1 release was blocked. The spec must ship dist-info metadata for
+    every dist listed in scripts/preflight.PINNED_RULES so the runtime pin
+    checks keep enforcing the same contract as on source.
+    """
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    from scripts.preflight import PINNED_RULES
+
+    spec_text = SPEC.read_text(encoding="utf-8")
+    for dist, rule, _note in PINNED_RULES:
+        assert '"%s"' % dist in spec_text, (
+            "packaging/viralcutter.spec must ship dist-info metadata for "
+            "%s: preflight.check_pin() verifies %s at runtime via "
+            "importlib.metadata and a onefile bundle without dist-info "
+            "fails closed at boot" % (dist, rule)
+        )
