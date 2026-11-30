@@ -261,13 +261,13 @@ jobs:
 
   macos-test:
     # Audit item 4 — the project ships install_macos.sh and
-    # packaging/build_macos.sh and claims macOS support, but CI never runs
-    # on macOS (only ubuntu + windows). Starts non-blocking
-    # (continue-on-error) until the first green run proves the suite is
-    # macOS-clean; remove that line once it passes.
+    # packaging/build_macos.sh and claims macOS support. The job started
+    # non-blocking (continue-on-error) until the first green run proved
+    # the suite is macOS-clean. That happened in run 46282573574
+    # (2026-11-29): 5000 passed, 5 skipped (libass capability gates) —
+    # so the job is now blocking like the other platforms.
     runs-on: macos-latest
     timeout-minutes: 30
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

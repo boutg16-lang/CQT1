@@ -240,11 +240,17 @@ def test_channel_resolution(monkeypatch):
 # ---------------------------------------------------------------------------
 
 
-def _write_signed(tmp_path, keys, version="9.9.9-pro", platforms=("windows", "linux")):
+def _write_signed(
+    tmp_path, keys, version="9.9.9-pro", platforms=("windows", "linux", "macos")
+):
+    asset_names = {
+        "windows": "OUSSAMA-Cutter.exe",
+        "linux": "oussama-cutter-linux",
+        "macos": "oussama-cutter-macos",
+    }
     assets = {}
     for platform in platforms:
-        name = "OUSSAMA-Cutter.exe" if platform == "windows" else "oussama-cutter-linux"
-        assets[platform] = _asset(tmp_path, name)
+        assets[platform] = _asset(tmp_path, asset_names[platform])
     manifest = um.sign_manifest(
         um.build_manifest(version, assets), key_path=keys["private_key"]
     )
