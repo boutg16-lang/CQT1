@@ -91,7 +91,30 @@ for _pkg in _packages_with_version_file():
 # PyInstaller excludes .py from data by default → frozen WebUI crashed with
 # FileNotFoundError .../gradio/blocks_events.py. include_py_files=True fixes
 # the whole class of "reads its own source at runtime".
-datas += collect_data_files("gradio", include_py_files=True)
+datas += collect_data_files("gradio", include_py_files=True)# scripts/preflight.check_pin() verifies version pins at runtime through
+# importlib.metadata, and PyInstaller onefile bundles do NOT ship dist-info
+# metadata by default — so the frozen exe failed closed on numpy<2 and the
+# whole WebUI boot was blocked (v8.10.1 smoke-test failure). Ship the
+# dist-info of every PINNED_RULES dist that is installed at build time so
+# the runtime pin checks keep ENFORCING the same contract as on source.
+import importlib.metadata as _meta
+
+for _dist in (
+    "numpy",
+    "transformers",
+    "tokenizers",
+    "huggingface-hub",
+    "ctranslate2",
+    "setuptools",
+):
+    try:
+        _meta.version(_dist)
+    except Exception:
+        # Optional dep that failed to install on this runner — preflight's
+        # check_pin() returns None when find_spec() can't find it, so the
+        # missing metadata never becomes a false-positive at runtime.
+        continue
+    datas += copy_metadata(_dist)
 # faster-whisper / ctranslate2 ship native libraries (and tokenizer files) —
 # collect them explicitly so the bundled transcription stack actually works.
 binaries += collect_dynamic_libs("ctranslate2")
