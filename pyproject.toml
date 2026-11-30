@@ -81,9 +81,9 @@ transcribe = [
     "nltk>=3.10.4",
     "tokenizers>=0.22.2,<0.23.1",
     "numpy<2",
-    # WhisperX pins pyannote.audio==3.3.2 for VAD; list its import-time
+    # WhisperX pins pyannote.audio==4.1.1 for VAD; list its import-time
     # dependencies so a partial pyannote install cannot hide.
-    "pyannote.audio==3.3.2",
+    "pyannote.audio==4.1.1",
     "asteroid-filterbanks>=0.4",
     "einops>=0.6.0",
     "omegaconf>=2.4.0,<3.0",

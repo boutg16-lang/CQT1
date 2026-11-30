@@ -11,11 +11,11 @@
 # Then install the remaining transcription dependencies:
 #   pip install -r requirements-transcribe.txt
 whisperx==3.3.1
-# WhisperX pins pyannote.audio==3.3.2 for VAD/diarization. Some venvs ended
+# WhisperX pins pyannote.audio==4.1.1 for VAD/diarization. Some venvs ended
 # up with pyannote installed but without its own dependencies, which fails at
 # model load with "No module named 'asteroid_filterbanks'". List the import-
 # time dependencies explicitly so a partial pyannote install cannot hide.
-pyannote.audio==3.3.2
+pyannote.audio==4.1.1
 asteroid-filterbanks>=0.4
 einops>=0.6.0
 omegaconf>=2.4.0,<3.0
