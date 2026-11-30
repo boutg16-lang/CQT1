@@ -1,4 +1,5 @@
 import re
+import sys
 from pathlib import Path
 
 from scripts import ensure_websockets
@@ -70,6 +71,28 @@ def test_missing_connection_closed_export_requires_repair(monkeypatch):
     )
 
     assert ensure_websockets.needs_repair() is True
+
+
+def test_frozen_boot_probes_connection_closed_in_process(monkeypatch):
+    """PyInstaller onefile: sys.executable is the exe itself, so the child
+    probe "<exe> -c ..." boots the whole app with an unknown flag instead of
+    probing websockets. When frozen the assertion must run in-process and no
+    subprocess may be spawned (v8.10.1 smoke-test blocker).
+    """
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    spawned = []
+
+    class Boom:
+        def run(self, *args, **kwargs):
+            raise AssertionError("child probe must not run when frozen")
+
+    monkeypatch.setattr(ensure_websockets.subprocess, "run", Boom().run)
+
+    import websockets
+
+    frozen_exports = hasattr(websockets, "ConnectionClosed")
+    assert ensure_websockets.has_connection_closed_export() is frozen_exports
+    assert spawned == []
 
 
 def test_repair_uses_uv_without_upgrading_other_packages(monkeypatch):

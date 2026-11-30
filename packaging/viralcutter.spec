@@ -147,6 +147,10 @@ _THIRD_PARTY_HIDDEN = [
     "google.generativeai", "g4f", "llama_cpp", "mediapipe", "insightface",
     "acoustid", "gradio", "torch", "faster_whisper", "ctranslate2",
     "transformers", "tokenizers", "av",
+    # preflight.check_dependency("ffmpeg-python") imports the `ffmpeg` module;
+    # nothing else imports it statically, so without this entry the frozen
+    # exe reports "missing (ffmpeg-python)" and blocks the boot.
+    "ffmpeg",
 ]
 _HEAVY_SUBMODULE_PACKAGES = ("whisperx", "faster_whisper", "pyannote.audio")
 
