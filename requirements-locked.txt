@@ -34,9 +34,9 @@ psutil==7.2.2
 fastapi==0.165.0
 uvicorn==0.52.1
 tqdm==4.70.1
-cryptography==50.0.0
+cryptography==50.0.2
 scenedetect==0.7.1
-cryptography==50.0.0
+cryptography==50.0.2
 scenedetect==0.7.1
 
 # v8.10.1 release: the exe smoke test runs preflight.check_pin() and failed
