@@ -25,6 +25,15 @@ from PyInstaller.utils.hooks import (collect_data_files, collect_dynamic_libs,
 ROOT = Path(SPECPATH).parent  # packaging/ → repo root
 
 _datas = [
+    # preflight.check_assets() requires every app_assets.RUNTIME_ASSETS file
+    # to exist at the bundle root — requirements*.txt ship with the repo but
+    # were not packaged, so the frozen exe failed its own boot check and the
+    # v8.10.1 release build died in the smoke test.
+    (str(ROOT / "requirements.txt"), "."),
+    (str(ROOT / "requirements-transcribe.txt"), "."),
+    (str(ROOT / "requirements-transcribe-fallback.txt"), "."),
+    (str(ROOT / "requirements-upload.txt"), "."),
+    (str(ROOT / "requirements-dubbing.txt"), "."),
     (str(ROOT / "i18n"), "i18n"),
     (str(ROOT / "models"), "models"),
     (str(ROOT / "fonts"), "fonts"),

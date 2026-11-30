@@ -94,3 +94,27 @@ def test_ci_shim_is_marked_temporary():
         "the CI compatibility shim must reference issue #25 so it is removed "
         "once the workflow is updated"
     )
+
+
+def test_spec_bundles_every_top_level_runtime_asset():
+    """Regression (v8.10.1 release build): preflight.check_assets() demands
+    every app_assets.RUNTIME_ASSETS file at the bundle root. requirements*.txt
+    were never packaged, so the frozen exe failed its own boot check and the
+    smoke test killed the release. Every RUNTIME_ASSETS file that lives at the
+    repo root must be covered by the spec's _datas entries.
+    """
+    from app_assets import RUNTIME_ASSETS
+
+    spec_text = SPEC.read_text(encoding="utf-8")
+    bundled = set(re.findall(r'str\(ROOT / "([^"]+)"\)', spec_text))
+
+    for asset in RUNTIME_ASSETS:
+        if not (ROOT / asset).exists():
+            continue
+        top_level = "/" not in asset
+        if top_level:
+            assert asset in bundled, (
+                f"{asset} is a required runtime asset at the bundle root but "
+                f"packaging/viralcutter.spec does not ship it — the frozen "
+                f"exe will fail preflight at boot (see v8.10.1 smoke test)"
+            )
