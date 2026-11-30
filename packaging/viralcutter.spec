@@ -20,11 +20,20 @@ import sys
 from pathlib import Path
 
 from PyInstaller.utils.hooks import (collect_data_files, collect_dynamic_libs,
-                                     collect_submodules)
+                                     collect_submodules, copy_metadata)
 
 ROOT = Path(SPECPATH).parent  # packaging/ → repo root
 
 _datas = [
+    # preflight.check_assets() requires every app_assets.RUNTIME_ASSETS file
+    # to exist at the bundle root — requirements*.txt ship with the repo but
+    # were not packaged, so the frozen exe failed its own boot check and the
+    # v8.10.1 release build died in the smoke test.
+    (str(ROOT / "requirements.txt"), "."),
+    (str(ROOT / "requirements-transcribe.txt"), "."),
+    (str(ROOT / "requirements-transcribe-fallback.txt"), "."),
+    (str(ROOT / "requirements-upload.txt"), "."),
+    (str(ROOT / "requirements-dubbing.txt"), "."),
     (str(ROOT / "i18n"), "i18n"),
     (str(ROOT / "models"), "models"),
     (str(ROOT / "fonts"), "fonts"),
@@ -82,7 +91,30 @@ for _pkg in _packages_with_version_file():
 # PyInstaller excludes .py from data by default → frozen WebUI crashed with
 # FileNotFoundError .../gradio/blocks_events.py. include_py_files=True fixes
 # the whole class of "reads its own source at runtime".
-datas += collect_data_files("gradio", include_py_files=True)
+datas += collect_data_files("gradio", include_py_files=True)# scripts/preflight.check_pin() verifies version pins at runtime through
+# importlib.metadata, and PyInstaller onefile bundles do NOT ship dist-info
+# metadata by default — so the frozen exe failed closed on numpy<2 and the
+# whole WebUI boot was blocked (v8.10.1 smoke-test failure). Ship the
+# dist-info of every PINNED_RULES dist that is installed at build time so
+# the runtime pin checks keep ENFORCING the same contract as on source.
+import importlib.metadata as _meta
+
+for _dist in (
+    "numpy",
+    "transformers",
+    "tokenizers",
+    "huggingface-hub",
+    "ctranslate2",
+    "setuptools",
+):
+    try:
+        _meta.version(_dist)
+    except Exception:
+        # Optional dep that failed to install on this runner — preflight's
+        # check_pin() returns None when find_spec() can't find it, so the
+        # missing metadata never becomes a false-positive at runtime.
+        continue
+    datas += copy_metadata(_dist)
 # faster-whisper / ctranslate2 ship native libraries (and tokenizer files) —
 # collect them explicitly so the bundled transcription stack actually works.
 binaries += collect_dynamic_libs("ctranslate2")
@@ -115,6 +147,10 @@ _THIRD_PARTY_HIDDEN = [
     "google.generativeai", "g4f", "llama_cpp", "mediapipe", "insightface",
     "acoustid", "gradio", "torch", "faster_whisper", "ctranslate2",
     "transformers", "tokenizers", "av",
+    # preflight.check_dependency("ffmpeg-python") imports the `ffmpeg` module;
+    # nothing else imports it statically, so without this entry the frozen
+    # exe reports "missing (ffmpeg-python)" and blocks the boot.
+    "ffmpeg",
 ]
 _HEAVY_SUBMODULE_PACKAGES = ("whisperx", "faster_whisper", "pyannote.audio")
 

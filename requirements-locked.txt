@@ -32,7 +32,20 @@ insightface==2.1
 opencv-python==4.11.0.86
 psutil==7.2.2
 fastapi==0.165.0
-uvicorn==0.52.1
+uvicorn==0.54.0
 tqdm==4.70.1
-cryptography==50.0.0
+cryptography==50.0.2
 scenedetect==0.7.1
+cryptography==50.0.2
+scenedetect==0.7.1
+
+# v8.10.1 release: the exe smoke test runs preflight.check_pin() and failed
+# closed on huggingface-hub 2.5.0 / setuptools 65.5.0 — plain `pip install
+# -r requirements.txt` resolved transitive pins outside PINNED_RULES.
+# These five are the remaining PINNED_RULES dists that requirements.txt
+# does not bound; versions come from uv.lock (same source as this file).
+transformers==5.15.1
+tokenizers==0.22.2
+huggingface-hub==1.33.0
+ctranslate2==4.4.0
+setuptools==84.2.1

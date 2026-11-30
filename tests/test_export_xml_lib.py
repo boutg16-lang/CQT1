@@ -551,7 +551,16 @@ class TestFaceDetection:
 # ---------------------------------------------------------------------------
 
 
+# Homebrew's ffmpeg 9 bottles ship without libass, so any test that
+# actually renders through the 'ass' filter must be gated on capability.
+needs_libass = pytest.mark.skipif(
+    not rendering.has_ass_filter(),
+    reason="ffmpeg build lacks the libass 'ass' filter (e.g. Homebrew ffmpeg 9)",
+)
+
+
 class TestRenderSegmentedOverlays:
+    @needs_libass
     def test_renders_segments_to_qtrle_movs(self, tmp_path):
         vid = _make_video(tmp_path / "vid.mp4")
         ass = _make_ass(tmp_path / "subs.ass")
@@ -590,6 +599,7 @@ class TestRenderSegmentedOverlays:
         assert result == []
         assert list(out_dir.iterdir()) == []  # canvas removed, nothing rendered
 
+    @needs_libass
     def test_ffmpeg_failure_is_caught_and_returns_empty(self, tmp_path, capsys):
         vid = _make_video(tmp_path / "vid.mp4")
         out_dir = tmp_path / "out"
@@ -657,6 +667,7 @@ class TestExportPackEndToEnd:
         assert root.find("sequence/name").text == "TestProj_CutRef"
         assert root.find("sequence/rate/timebase").text == "10"  # probed fps
 
+    @needs_libass
     def test_full_project_produces_complete_pack(self, tmp_path, monkeypatch):
         _patch_jit(monkeypatch)
         proj = _build_project(tmp_path)  # video + ass + json + dual-face coords
