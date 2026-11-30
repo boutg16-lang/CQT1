@@ -620,8 +620,11 @@ class TestYouTubeUploaderReal:
         # R3-4: pick a future moment INSIDE a measured best-time window so the
         # schedule gate passes (weekend windows are (10,13) and (17,21) UTC).
         candidate = datetime.now(timezone.utc) + timedelta(hours=2)
-        while candidate.hour not in (10, 11, 12, 17, 18, 19, 20):
-            candidate += timedelta(hours=1)
+        while candidate.weekday() != 5:  # Saturday: windows (10,13) and (17,21)
+            candidate += timedelta(days=1)
+        candidate = candidate.replace(hour=18, minute=0, second=0, microsecond=0)
+        if candidate <= datetime.now(timezone.utc):
+            candidate += timedelta(days=7)
         future = candidate.isoformat()
         uploader = ug.YouTubeUploader(str(tmp_path), dry_run=False)
         monkeypatch.setattr(uploader, "_load_or_create_token", lambda: FakeCreds())
