@@ -36,6 +36,16 @@ def installed_version():
 
 
 def has_connection_closed_export():
+    if getattr(sys, "frozen", False):
+        # In a PyInstaller bundle sys.executable is the frozen exe itself —
+        # spawning "<exe> -c ..." boots the whole app with an unknown flag.
+        # The assertion runs in-process instead; same check, no child spawn.
+        try:
+            import websockets
+
+            return hasattr(websockets, "ConnectionClosed")
+        except Exception:
+            return False
     try:
         probe = subprocess.run(
             [
