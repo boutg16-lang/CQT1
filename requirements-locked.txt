@@ -32,7 +32,7 @@ insightface==2.1
 opencv-python==4.11.0.86
 psutil==7.2.2
 fastapi==0.165.0
-uvicorn==0.52.1
+uvicorn==0.54.0
 tqdm==4.70.1
 cryptography==50.0.2
 scenedetect==0.7.1
