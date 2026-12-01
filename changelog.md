@@ -2,7 +2,12 @@
 
 ## غير مُصدَر
 
+## OUSSAMA Cutter 8.10.2-ultimate — 2026-12-01
+
+الإصدار الأول بمنتج EXE مُنشر عبر خط build-exe: البوت المجمّد يمرّ فحص preflight كاملاً، والثغرة المعروفة في opentelemetry مغلقة.
+
 ### الأمان
+- opentelemetry-api 1.45.1 ← 1.45.3 في `uv.lock` (CVE-2026-126360 / GHSA-mf5v-w3w3-f6cg: DoS عبر تحليل traceparent تربيعي التعقيد — مُصلَح في 1.45.2؛ المثبّت 1.45.1 كان يفشل خطوة تدقيق preflight في البوت المجمّد، ولذلك لم يكن v8.10.1 قابلاً للنشر). الإصدار التالي المتاح 1.45.3 يبقى ضمن النطاق.
 - قائمة الأمان v10 (2026-11-22): «داعشي» نُقلت من hate_slur/high إلى violence_threat/medium — نفس منطق «داعش» في v9 (تسمية عضو في التنظيم، لا شتيمة)؛ بقيت في مصطلحات السياق فقط فلا تحجب ذكراً عادياً. إجمالي الكلمات ما زال 421 (hate_slur 130، violence_threat 76، high 264، medium 147). نُسخت الحزمة أيضاً إلى `app/src/main/assets/` (مع ملف التحقق `safety_blocklist.json.sha256`).
 - قائمة الأمان v9 (2026-11-22): 421 كلمة (كانت 377 في v8) — إزالة 18 كلمة مكررة، وإضافة 62 كلمة جديدة في 6 فئات جديدة (احتيال، محتوى جنسي صريح، إيذاء النفس، مقامرة، معلومات مضللة، خداع بالذكاء الاصطناعي)؛ «داعش» نُقلت من hate_slur/high إلى violence_threat/medium، وصيغ الجمع «كفار/كفرة/ملاحدة» أُضيفت إلى مصطلحات السياق فقط فلا تحجب ذكراً عادياً. نُسخت الحزمة أيضاً إلى `app/src/main/assets/` (مع ملف التحقق `safety_blocklist.json.sha256`).
 - قائمة الأمان v8 (2026-11-18): إعادة تصدير من `BLOCKLIST` المدمجة دون كلمات جديدة (377 كلمة كما في v7)؛ `reviewed_at` بقي 2026-10-25 لأن المحتوى لم يُراجَع من جديد. نُسخت الحزمة أيضاً إلى `app/src/main/assets/`.
@@ -12,6 +17,17 @@
 - إعادة نطاق websockets إلى `>=16.1.1,<17` في `pyproject.toml` و`requirements.txt` (عكس PR #131): التوسيع إلى `<18` كسر اختبار التوافق (`test_compatibility_range_matches_requirements_pyproject_and_lock`) لأن `scripts/ensure_websockets.py` يثبّت `COMPATIBILITY_SPEC = "websockets>=16.1.1,<17"` مع آلية إصلاح تُعيد التثبيت ضمن هذا النطاق، كما ترك `uv.lock` غير متزامن (`uv lock --check` كان يفشل على main). الإصدار المثبّت 16.1.1 لم يتغير.
 - ترقية insightface 1.0.1 ← 2.1 في `uv.lock` (أُعيد توليد القفل بـ`uv lock --upgrade-package insightface`؛ كل الواجهات المستخدمة — `FaceAnalysis` بحزمة `buffalo_l` و`prepare` و`get` والـlandmarks — لم تتغير في 2.x، والمكتبة اختيارية مع الرجوع إلى MediaPipe ثم Haar عند غيابها). `requirements-locked.txt` كان يحمل 2.1 أصلاً (PR #127) فلم تتغير أرقامه، بل حُدّث سطر التوليد فقط.
 - إسقاط Python 3.10 (النطاق المدعوم الآن 3.11–3.12): Pillow 12.3.0 ← 13.0.0، وأُزيل استثناء التدقيق المؤقت لـ Pillow 12.3.0 (كان سيفشل CI تلقائياً بعد انتهائه في 2027-03-15). أُعيد توليد `uv.lock` و`requirements-locked.txt`.
+
+### التبعيات (تكملة)
+- مواءمة `uv.lock` مع `requirements-locked.txt`: fastapi 0.141.1 → 0.165.0 وtqdm 4.70.0 → 4.70.1 (عقد الاتساق يفرض أن كل قيد مقفل في الملف يطابق القفل).
+- build-exe يثبّت `requirements-locked.txt` قبل البناء: التبعيات الانتقالية غير المثبتة (huggingface-hub 2.5.0، setuptools 65.5.0) كانت تُغلَّف في الـEXE وتفشل قواعد التثبيت عند الإقلاع.
+- `packaging/viralcutter.spec` يغلف `requirements*.txt` (تحقّق `check_assets()` عند الإقلاع)، وdist-info لكل تثبيت PINNED_RULES (onefile يزيل dist-info فكانت `_version()` تعيد "؟" ويفشل التحقق)، ووحدة `ffmpeg` المطلوبة في preflight.
+- فحص `websockets.ConnectionClosed` في preflight يعمل داخل العملية عند التجميد (`sys.executable` هو الـEXE نفسه، فالإطلاق الفرعي كان يقلع التطبيق كاملاً بعلم مجهول ويطبع `❌ websockets`).
+- ترقيات Dependabot المدموجة: docker/setup-buildx-action 3→4 (#142)، docker/build-push-action 6→7 (#143)، av 18.1.1 (#146)، uvicorn 0.54.0 (#148)، cryptography 50.0.2 (#144). أُغلقا مع التوثيق: websockets <18 (#145 — يخالف COMPATIBILITY_SPEC لآلية الإصلاح) وpyannote-audio 4.1.1 (#147 — whisperx 3.3.1 يتطلب pyannote.audio==3.3.2). مراجعة Dependabot لا تُطبَّق دون تحقق: ادّعاء PR #147 "whisperX pins pyannote.audio==4.1.1" ثبت كذبه فحص PyPI.
+
+### خط الإصدار
+- `macos-test` أصبح شرطاً مانعاً في CI بعد أول تشغيل macOS أخضر (5000 ناجحة، 5 مخطاة بأبواب قدرة ffmpeg تفتقر لـlibass في بناء Homebrew — تخطٍّ مشروط بـ`has_ass_filter` بدل الفشل الصامت).
+- اختبار موعد النشر المجدول ثُبّت على السبت 18:00 UTC: كان كاشفاً للوقت — يختار المرشح ساعةً من نوافذ نهاية الأسبوع المُقاسة لكنه لا يضمن وقوع اليوم في نهاية الأسبوع، فيفشل عندما تدخل الإطلاقات نافذة أيام الأسبوع (17,21).
 
 ## OUSSAMA Cutter 8.10.1-ultimate — 2026-11-14
 
