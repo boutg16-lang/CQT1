@@ -51,7 +51,7 @@ def _fake_collect(checks, critical, warn):
 
 def test_version_matches_app_version():
     assert header.VERSION == APP_VERSION
-    assert header.VERSION == "8.10.1-ultimate"
+    assert header.VERSION == "8.10.2-ultimate"
 
 
 def test_logo_data_uri_is_a_valid_png():
@@ -65,7 +65,7 @@ def test_description_contains_branding():
     html = header.description
     assert 'id="vc-header"' in html
     assert "OUSSAMA Cutter" in html
-    assert "v8.10.1-ultimate" in html
+    assert "v8.10.2-ultimate" in html
     assert header.LOGO_DATA_URI in html
     assert "direction: rtl" in html
     # The tagline is translated at import time (DEFAULT_LANGUAGE ar_SA).

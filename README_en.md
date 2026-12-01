@@ -167,5 +167,5 @@ OUSSAMA Cutter is community-maintained. Join us to democratize AI content creati
 - 🎙️ **Optional dubbing**: install Edge TTS with `uv sync --extra dubbing`. Transcript text is sent to Microsoft only after explicitly enabling network use in the dubbing controls.
 
 
-**Current Version**: 8.10.1-ultimate — model downloads and transcription now stream live progress (`\r`-aware logs, heartbeat lines, Xet disabled by default) instead of appearing frozen at the Hugging Face warning
+**Current Version**: 8.10.2-ultimate — frozen-exe release pipeline unblocked (preflight passes at boot), opentelemetry CVE closed, macOS CI promoted to blocking
 *OUSSAMA Cutter: Because viral clips shouldn't cost a fortune.* 🚀
