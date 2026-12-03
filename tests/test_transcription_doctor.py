@@ -60,6 +60,34 @@ def test_probe_vad_loads_the_bundled_model(monkeypatch):
     assert result["ok"] is True
     assert calls == ["cpu"]
 
+def test_probe_vad_loads_through_the_safe_globals_wrapper(monkeypatch):
+    """Regression: torch>=2.6 defaults weights_only=True, so a bare probe
+    rejected omegaconf globals and downgraded GPU runs to faster-whisper
+    CPU. The probe must arm the same hardened loader the runtime uses."""
+    calls = []
+
+    class FakeWhisperx:
+        @staticmethod
+        def load_vad_model(device):
+            calls.append(device)
+
+    def fake_wrapper():
+        calls.append("safe-globals")
+
+    monkeypatch.setitem(
+        __import__("sys").modules,
+        "scripts.transcribe_video",
+        SimpleNamespace(apply_safe_globals_hack=fake_wrapper),
+    )
+    modules = {
+        "torch": SimpleNamespace(device=lambda name: name),
+        "whisperx": FakeWhisperx,
+    }
+    result = td.probe_vad(import_module=lambda name: modules[name])
+    assert result["ok"] is True
+    assert calls == ["safe-globals", "cpu"]
+
+
 
 def test_probe_vad_reports_the_real_failure():
     def broken(name):
