@@ -60,6 +60,7 @@ def test_probe_vad_loads_the_bundled_model(monkeypatch):
     assert result["ok"] is True
     assert calls == ["cpu"]
 
+
 def test_probe_vad_loads_through_the_safe_globals_wrapper(monkeypatch):
     """Regression: torch>=2.6 defaults weights_only=True, so a bare probe
     rejected omegaconf globals and downgraded GPU runs to faster-whisper
@@ -86,7 +87,6 @@ def test_probe_vad_loads_through_the_safe_globals_wrapper(monkeypatch):
     result = td.probe_vad(import_module=lambda name: modules[name])
     assert result["ok"] is True
     assert calls == ["safe-globals", "cpu"]
-
 
 
 def test_probe_vad_reports_the_real_failure():
