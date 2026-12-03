@@ -217,6 +217,19 @@ def probe_vad(device: str = "cpu", import_module=None) -> Dict[str, Any]:
     """
     import_module = import_module or importlib.import_module
     try:
+        # Load through the hardened torch.load wrapper (safe globals +
+        # hash-verified VAD fallback) so the probe matches the runtime path
+        # instead of failing on torch>=2.6 weights_only defaults.
+        try:
+            from scripts.transcribe_video import apply_safe_globals_hack
+
+            apply_safe_globals_hack()
+        except Exception as exc:
+            print(
+                "[doctor] Safe-load wrapper unavailable in the VAD probe ({}).".format(
+                    type(exc).__name__
+                )
+            )
         prepare_ctranslate2_windows_import()
         torch = import_module("torch")
         whisperx = import_module("whisperx")
