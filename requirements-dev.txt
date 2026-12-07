@@ -3,7 +3,7 @@
 # previously CI failed at collection with ModuleNotFoundError (cv2, gradio).
 pytest>=8.0
 # Needed by the CI coverage floor (ci.yml --cov-fail-under=62).
-pytest-cov>=7.0
+pytest-cov>=7.1.0
 # Pinned to match .pre-commit-config.yaml (ruff-pre-commit v0.17.6) and the
 # ruff version used by local `make lint`. Do NOT widen this: `ruff check`
 # and `ruff format --check` drift between versions, and CI must test the
